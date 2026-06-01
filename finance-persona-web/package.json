@@ -1,0 +1,20 @@
+{
+  "name": "finance-persona-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "理财人格 × 投资人格 — 基于真实 NFCS 数据训练的随机森林,在浏览器端完成 MBTI 式金融人格测试。",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.0.7"
+  }
+}

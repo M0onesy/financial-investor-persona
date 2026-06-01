@@ -1,0 +1,110 @@
+{
+  "literacy": {
+    "dt_best_depth": 6,
+    "rf_best": {
+      "n_estimators": 150,
+      "max_depth": 8,
+      "mean_f1": 0.5275721617396705
+    },
+    "holdout_gap": {
+      "决策树 (CART)": {
+        "train_macro_f1": 0.5256,
+        "test_macro_f1": 0.5052,
+        "gap_macro_f1": 0.0204,
+        "train_acc": 0.5536,
+        "test_acc": 0.5369
+      },
+      "随机森林 (RF)": {
+        "train_macro_f1": 0.5655,
+        "test_macro_f1": 0.5386,
+        "gap_macro_f1": 0.0269,
+        "train_acc": 0.6026,
+        "test_acc": 0.5803
+      },
+      "梯度提升 (HistGB)": {
+        "train_macro_f1": 0.6387,
+        "test_macro_f1": 0.5481,
+        "gap_macro_f1": 0.0906,
+        "train_acc": 0.6575,
+        "test_acc": 0.5773
+      }
+    },
+    "learning_curve": {
+      "final_train": 0.7995536019127937,
+      "final_val": 0.5264090580857183,
+      "end_slope": 0.0014314813159086448
+    }
+  },
+  "risk": {
+    "dt_best_depth": 4,
+    "rf_best": {
+      "n_estimators": 300,
+      "max_depth": "无限制",
+      "mean_f1": 0.5401587189975464
+    },
+    "holdout_gap": {
+      "决策树 (CART)": {
+        "train_macro_f1": 0.5308,
+        "test_macro_f1": 0.5303,
+        "gap_macro_f1": 0.0005,
+        "train_acc": 0.5471,
+        "test_acc": 0.5467
+      },
+      "随机森林 (RF)": {
+        "train_macro_f1": 0.6351,
+        "test_macro_f1": 0.5453,
+        "gap_macro_f1": 0.0898,
+        "train_acc": 0.64,
+        "test_acc": 0.5525
+      },
+      "梯度提升 (HistGB)": {
+        "train_macro_f1": 0.6082,
+        "test_macro_f1": 0.5558,
+        "gap_macro_f1": 0.0524,
+        "train_acc": 0.615,
+        "test_acc": 0.5652
+      }
+    },
+    "learning_curve": {
+      "final_train": 0.7815870623278108,
+      "final_val": 0.5358315515729403,
+      "end_slope": 0.07375753345175579
+    }
+  },
+  "resilience": {
+    "dt_best_depth": 8,
+    "rf_best": {
+      "n_estimators": 150,
+      "max_depth": "无限制",
+      "mean_f1": 0.8138444621482869
+    },
+    "holdout_gap": {
+      "决策树 (CART)": {
+        "train_macro_f1": 0.8124,
+        "test_macro_f1": 0.7854,
+        "gap_macro_f1": 0.027,
+        "train_acc": 0.8217,
+        "test_acc": 0.7963
+      },
+      "随机森林 (RF)": {
+        "train_macro_f1": 0.8392,
+        "test_macro_f1": 0.814,
+        "gap_macro_f1": 0.0252,
+        "train_acc": 0.848,
+        "test_acc": 0.8248
+      },
+      "梯度提升 (HistGB)": {
+        "train_macro_f1": 0.8404,
+        "test_macro_f1": 0.8156,
+        "gap_macro_f1": 0.0248,
+        "train_acc": 0.8497,
+        "test_acc": 0.8269
+      }
+    },
+    "learning_curve": {
+      "final_train": 0.8855439864476985,
+      "final_val": 0.8179616839564398,
+      "end_slope": -0.0003002545427391867
+    }
+  }
+}
