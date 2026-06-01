@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { store, resetQuiz } from '../store.js'
+import { store, resetQuiz, loadMeta } from '../store.js'
 import PersonaEmblem from '../components/PersonaEmblem.vue'
 import ScoreMeter from '../components/ScoreMeter.vue'
 import { disclaimer } from '../data/content.js'
@@ -9,13 +9,16 @@ import { disclaimer } from '../data/content.js'
 const router = useRouter()
 const r = computed(() => store.result)
 const persona = computed(() => r.value?.persona)
-onMounted(() => { if (!store.result) router.replace('/quiz') })
+onMounted(() => {
+  if (!store.result) router.replace('/quiz')
+  else loadMeta().catch(() => {})
+})
 
 const litRows = computed(() => bars(r.value?.lit))
 const riskRows = computed(() => bars(r.value?.risk))
 function bars(t){ if(!t) return []
   return t.classes.map((c,i)=>({name:c,pct:Math.round(t.probs[i]*100),top:c===t.label})).sort((a,b)=>b.pct-a.pct) }
-const resLevel = computed(() => store.model?.resilience_levels?.[r.value?.res?.label] || { label:r.value?.res?.label, desc:'' })
+const resLevel = computed(() => store.meta?.resilience_levels?.[r.value?.res?.label] || { label:r.value?.res?.label, desc:'' })
 
 function retake(){ resetQuiz(); router.push('/quiz') }
 async function copyResult(){

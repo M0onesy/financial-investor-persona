@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { store, loadModel } from '../store.js'
+import { store, loadMeta } from '../store.js'
 import { methodIntro, dimensions, disclaimer, dataSource } from '../data/content.js'
 
 const router = useRouter()
@@ -12,14 +12,24 @@ const taskMeta = [
   { key: 'resilience', name: '财务韧性', note: '脆弱 / 韧性充足', src: '应急筹资·储蓄·账单·债务合成' },
 ]
 const stats = computed(() => {
-  if (!store.model) return []
+  if (!store.meta) return []
   return taskMeta.map(t => {
-    const m = store.model.tasks[t.key]
-    return { ...t, f1: m.cv_macro_f1, acc: m.cv_bal_acc, n: m.n_train, trees: m.trees.length }
+    const m = store.meta.tasks[t.key]
+    return {
+      ...t,
+      f1: m.metrics.oof.macro_f1,
+      acc: m.metrics.oof.balanced_accuracy,
+      auc: m.metrics.oof.roc_auc,
+      brier: m.metrics.oof.brier,
+      n: m.n,
+      features: m.n_features,
+      model: m.model,
+      cv: store.meta.meta.cv,
+    }
   })
 })
-const featCount = computed(() => store.model ? store.model.features.length : 0)
-onMounted(async () => { await loadModel(); ready.value = true })
+const featCount = computed(() => store.meta ? store.meta.meta.feature_count : 0)
+onMounted(async () => { await loadMeta(); ready.value = true })
 </script>
 
 <template>
@@ -48,8 +58,8 @@ onMounted(async () => { await loadModel(); ready.value = true })
 
       <!-- 模型与表现 -->
       <section class="rise d3">
-        <h2 class="m-h2">随机森林与交叉验证表现</h2>
-        <p class="muted m-sub">每个维度训练一片随机森林。下列为其在真实数据上的 <strong>5 折交叉验证</strong>成绩(非训练集自评),数据直接读自随附的 <code>model.json</code>。</p>
+        <h2 class="m-h2">LightGBM 与交叉验证表现</h2>
+        <p class="muted m-sub">每个维度使用当前项目的 <strong>LightGBM 梯度提升主模型</strong>,并做 isotonic 概率校准。下列为真实数据上的 <strong>5 折 out-of-fold</strong>成绩,直接读自随附的 <code>model.json</code>。</p>
         <div v-if="ready" class="stat-grid">
           <div class="stat card" v-for="s in stats" :key="s.key">
             <h3>{{ s.name }}</h3>
@@ -57,8 +67,10 @@ onMounted(async () => { await loadModel(); ready.value = true })
             <div class="stat-nums">
               <div><b>{{ s.f1.toFixed(3) }}</b><span class="faint">宏 F1</span></div>
               <div><b>{{ s.acc.toFixed(3) }}</b><span class="faint">平衡准确率</span></div>
+              <div><b>{{ s.auc.toFixed(3) }}</b><span class="faint">ROC-AUC</span></div>
             </div>
-            <p class="stat-foot faint">{{ s.trees }} 棵树 · 训练样本 {{ s.n.toLocaleString() }}</p>
+            <p class="stat-foot faint">{{ s.model }} · {{ s.cv }} 评估 · 样本 {{ s.n.toLocaleString() }} · 特征 {{ s.features }}</p>
+            <p v-if="s.brier !== undefined" class="stat-foot faint">Brier {{ s.brier.toFixed(3) }}</p>
           </div>
         </div>
         <p class="muted small">共使用 {{ featCount }} 道可作答的人口学与行为特征作为输入;每个任务都已剔除其标签来源题以避免信息泄漏。财务韧性最易预测,金融素养与风险偏好为中等可预测——客观资源约束往往比主观知识 / 态度更易被特征解释。</p>
@@ -69,8 +81,8 @@ onMounted(async () => { await loadModel(); ready.value = true })
         <h2 class="m-h2">端到端流程</h2>
         <ol class="flow">
           <li><b>真实标签</b><span class="muted">由 NFCS 客观题与自报构造素养 / 风险 / 韧性标签</span></li>
-          <li><b>训练随机森林</b><span class="muted">在约 16 万样本上拟合,交叉验证选参</span></li>
-          <li><b>导出为 JSON</b><span class="muted">把每棵树的结构导出成浏览器可运行的 model.json</span></li>
+          <li><b>训练主模型</b><span class="muted">在全量有效样本上拟合 LightGBM,并做概率校准</span></li>
+          <li><b>导出为 JSON</b><span class="muted">把预处理器、树结构与校准器导出成浏览器可运行的 model.json</span></li>
           <li><b>端侧推理</b><span class="muted">你的回答在本机完成预测,不上传任何数据</span></li>
         </ol>
       </section>

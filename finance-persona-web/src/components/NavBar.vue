@@ -1,10 +1,14 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import { loadMeta, preloadModel } from '../store.js'
 const links = [
   { to: '/gallery', label: '人格图鉴' },
   { to: '/data', label: '数据分析' },
   { to: '/method', label: '方法与模型' },
 ]
+function warmQuiz() {
+  loadMeta().then(() => preloadModel()).catch(() => {})
+}
 </script>
 <template>
   <header class="nav">
@@ -16,7 +20,7 @@ const links = [
         <RouterLink v-for="l in links" :key="l.to" :to="l.to" class="lnk">
           <span>{{ l.label }}</span>
         </RouterLink>
-        <RouterLink to="/quiz" class="cta">开始测试</RouterLink>
+        <RouterLink to="/quiz" class="cta" @pointerenter="warmQuiz" @focus="warmQuiz" @touchstart.passive="warmQuiz">开始测试</RouterLink>
       </nav>
     </div>
   </header>

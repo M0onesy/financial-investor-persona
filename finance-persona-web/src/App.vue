@@ -2,20 +2,31 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import NavBar from './components/NavBar.vue'
 import AppFooter from './components/AppFooter.vue'
+import { loadMeta } from './store.js'
 const progress = ref(0)
 function onScroll(){
   const h = document.documentElement
   const max = h.scrollHeight - h.clientHeight
   progress.value = max > 0 ? (h.scrollTop / max) * 100 : 0
 }
-onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
+function warmMeta() {
+  loadMeta().catch(() => {})
+}
+function runWhenIdle(fn) {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(fn, { timeout: 1500 })
+  else window.setTimeout(fn, 600)
+}
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, { passive: true })
+  runWhenIdle(warmMeta)
+})
 onUnmounted(() => window.removeEventListener('scroll', onScroll))
 </script>
 <template>
   <div class="scroll-progress" :style="{ width: progress + '%' }"></div>
   <NavBar />
   <RouterView v-slot="{ Component }">
-    <transition name="page" mode="out-in"><component :is="Component" /></transition>
+    <transition name="page"><component :is="Component" /></transition>
   </RouterView>
   <AppFooter />
 </template>

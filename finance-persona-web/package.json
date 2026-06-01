@@ -2,7 +2,7 @@
   "name": "finance-persona-web",
   "version": "1.0.0",
   "private": true,
-  "description": "理财人格 × 投资人格 — 基于真实 NFCS 数据训练的随机森林,在浏览器端完成 MBTI 式金融人格测试。",
+  "description": "理财人格 × 投资人格 — 基于真实 NFCS 数据训练的 LightGBM 模型,在浏览器端完成 MBTI 式金融人格测试。",
   "type": "module",
   "scripts": {
     "dev": "vite",

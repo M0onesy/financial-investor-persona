@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import joblib
+import numpy as np
 import pandas as pd
 import warnings
 
@@ -42,6 +43,29 @@ class PersonaEngine:
         self.res = joblib.load(C.MODELS_DIR / "resilience_main.pkl")
 
     @staticmethod
+    def _prepare_input(X_row: pd.DataFrame) -> pd.DataFrame:
+        """Match the training-time numeric/categorical normalization."""
+        out = X_row.copy()
+        for col in out.columns:
+            if col in C.NUMERIC_FEATURES:
+                out[col] = pd.to_numeric(out[col], errors="coerce")
+            else:
+                cleaned = []
+                for value in out[col].to_numpy(dtype=object, copy=False):
+                    if pd.isna(value):
+                        cleaned.append(np.nan)
+                    else:
+                        try:
+                            number = float(value)
+                            value = str(int(number)) if np.isfinite(number) and number.is_integer() else str(value)
+                        except (TypeError, ValueError):
+                            value = str(value)
+                        value = value.strip()
+                        cleaned.append(value if value else np.nan)
+                out[col] = pd.Series(cleaned, index=out.index, dtype="object")
+        return out
+
+    @staticmethod
     def _probabilities(model, X_row: pd.DataFrame) -> dict[str, float]:
         with warnings.catch_warnings():
             warnings.filterwarnings(
@@ -53,6 +77,7 @@ class PersonaEngine:
         return {str(label): float(score) for label, score in zip(model.classes_, proba)}
 
     def predict_proba_bundle(self, X_row: pd.DataFrame) -> dict:
+        X_row = self._prepare_input(X_row)
         lit_probs = self._probabilities(self.lit, X_row)
         risk_probs = self._probabilities(self.risk, X_row)
         res_probs = self._probabilities(self.res, X_row)

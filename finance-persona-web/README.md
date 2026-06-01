@@ -1,165 +1,124 @@
-# 金融人格 · 理财 × 投资 — MBTI 式金融人格测试网站
+# 金融人格 · 理财 x 投资测试网站
 
-一个基于 **Vue 3 + Vite** 的多子页静态展示网站。用户回答十余个轻松的问题,由一组**在真实 NFCS 调查数据上训练好的随机森林模型**(已导出为浏览器可运行的 `model.json`)在**浏览器端**完成推理,推断其「金融素养 × 风险偏好」并落入九种金融人格之一,同时给出一份 0–100 的「财务韧性分」。
+一个基于 **Vue 3 + Vite** 的纯静态多页面网站。用户回答 28 个按钮选择题后，浏览器会用随站发布的轻量 `public/model-meta.json` 先渲染问卷，并在需要推理时加载完整 `public/model.json`，用当前项目导出的 **LightGBM / 梯度提升 + isotonic 校准管线**完成本地推理，给出「金融素养 x 风险偏好」九宫格人格与 0-100 财务韧性分。
 
-> 设计风格:象牙纸底 + 海军蓝墨 + 黄铜金点缀的「金融编辑 / 私人银行风」,衬线标题、细账本网格质感与细腻动效,刻意区别于一般人格测试的清新风,贴合“金融”主题。全程纯静态、零后端,适合部署到 **Tencent EdgeOne**(或任意静态托管)。
+全程零后端，适合部署到 Tencent EdgeOne、GitHub Pages、Netlify 或任意静态托管。用户作答不会上传到服务器。
 
----
+## 核心特性
 
-## ✨ 核心特性
+- **当前模型口径**：`model.json` 与 `model-meta.json` 由仓库根目录的 `models/*.pkl`、`models/metrics.json`、`paper/tables/*.csv` 和 `src/persona.py` 导出，是网站推理与展示的单一数据源。
+- **浏览器端机器学习推理**：`src/rf.js` 实现零依赖 LightGBM 树推理、缺失值填补、标准化、one-hot 编码、isotonic 校准与概率归一化。
+- **真实指标展示**：方法页直接读取 `model.json` 中的 5 折 OOF 指标。当前主模型指标为金融素养 macro-F1 0.556 / balanced accuracy 0.554，风险偏好 0.553 / 0.565，财务韧性 0.825 / 0.840。
+- **28 题动态问卷**：题目、选项、编码方式都来自导出的模型 JSON；年龄与信用卡数量也使用分档按钮选项，避免自由输入。
+- **完整静态内容**：首页、测试、结果、数据分析、九型图鉴、方法页均通过 hash 路由运行，刷新不需要服务器重写。
 
-- **真·机器学习驱动**:核心分类不是写死的 if-else,而是在 ~16 万真实样本上训练、并经 5 折交叉验证的随机森林。三个模型(素养 / 风险 / 韧性)被导出为单一 `model.json`。
-- **纯浏览器端推理**:`src/rf.js` 是一份**零依赖**的随机森林推理引擎,直接读取 `model.json` 运行。**你的回答不会上传到任何服务器**。该 JS 推理已用 Node 与原始 scikit-learn 模型逐样本核对,**40 个样本 × 3 任务 = 120/120 完全一致**。
-- **多子页 + 路由过渡**:首页 / 测试 / 结果 / **数据分析** / 九型图鉴 / 方法与模型,使用 `vue-router` 的 **hash 模式**——静态托管零配置,刷新不 404。导航栏带**当前页下划线指示**与 hover 动效。
-- **九型人格图鉴**:9 个原创**内联 SVG 徽标**(矢量、可无限缩放),每种人格配色、标语与趣味长描述。
-- **响应式 + 无障碍**:移动端自适应,`prefers-reduced-motion` 友好。
-
----
-
-## 🧱 技术栈
+## 技术栈
 
 | 方面 | 选型 |
 |---|---|
-| 框架 | Vue 3(`<script setup>` SFC) |
+| 框架 | Vue 3 (`<script setup>` SFC) |
 | 构建 | Vite 6 |
-| 路由 | vue-router 4(createWebHashHistory) |
-| 模型推理 | 原生 JavaScript(无第三方库) |
-| 状态 | 轻量 `reactive` store + `sessionStorage` 持久化 |
-| 字体 | 纯系统字体栈(标题用系统衬线 Georgia/宋体族,正文用系统无衬线 PingFang/微软雅黑族),无任何外部字体请求 |
+| 路由 | vue-router 4 (`createWebHashHistory`) |
+| 模型推理 | 原生 JavaScript，无运行时第三方 ML 依赖 |
+| 状态 | 轻量 `reactive` store + `sessionStorage` |
+| 部署 | 纯静态 `dist/` |
 
----
+## 目录结构
 
-## 📂 目录结构
-
-```
+```text
 finance-persona-web/
-├─ index.html                 # 入口(含 Google Fonts)
+├─ index.html
 ├─ package.json
-├─ vite.config.js             # base: './' —— 可部署在任意路径
+├─ vite.config.js
 ├─ public/
-│  ├─ model.json              # ★ 训练好的随机森林(运行时按需 fetch)
+│  ├─ model.json              # v2 LightGBM / calibrated pipeline 完整推理模型
+│  ├─ model-meta.json         # 轻量题目、指标与人格元数据
+│  ├─ figures/                # 首页与数据页图表
 │  └─ favicon.svg
 ├─ src/
-│  ├─ main.js
-│  ├─ App.vue                 # 外壳:导航 + 路由过渡 + 页脚
-│  ├─ rf.js                   # ★ 零依赖随机森林推理(与 sklearn 一致)
-│  ├─ store.js                # 加载模型 / 保存作答 / 计算结果
-│  ├─ router/index.js         # hash 路由
-│  ├─ styles/tokens.css       # 设计变量(配色/字体/圆角/动效)
-│  ├─ data/content.js         # 全站文案(维度介绍/方法/免责声明)
+│  ├─ rf.js                   # 前端 LightGBM + isotonic 推理
+│  ├─ store.js                # 加载模型、保存作答、计算结果
+│  ├─ data/content.js         # 全站文案与图表清单
 │  ├─ components/
-│  │  ├─ NavBar.vue  AppFooter.vue
-│  │  ├─ ProgressBar.vue  ScoreMeter.vue
-│  │  └─ PersonaEmblem.vue    # 9 种原创 SVG 徽标
 │  └─ views/
-│     ├─ HomeView.vue         # 首页(英雄区 + 数据背书 + 三维度 + 洞察/九型预览)
-│     ├─ DataView.vue         # 数据分析(真实图表 + 叙述)
-│     ├─ QuizView.vue         # 测试(逐题作答 / 进度 / 前后切换)
-│     ├─ ResultView.vue       # 结果(人格大卡 + 置信度 + 韧性环形分)
-│     ├─ GalleryView.vue      # 九型图鉴
-│     └─ MethodView.vue       # 方法与模型(平实介绍 + 真实 CV 成绩单)
 └─ model-export/
-   └─ export_rf.py            # ★ 由原始数据/模型复现 model.json 的脚本
+   ├─ export_model.py         # 从当前 pkl/metrics/tables 导出 public/model.json
+   └─ validate_model.mjs      # Node 端核对 JS 推理与 Python 导出样本
 ```
 
----
+## 本地开发
 
-## 🚀 本地开发
-
-需要 **Node.js ≥ 18**(推荐 20/22)。
+需要 **Node.js >= 18**，推荐 20/22。
 
 ```bash
-# 1. 安装依赖
 npm install
-
-# 2. 本地开发(热更新,默认 http://localhost:5173)
 npm run dev
-
-# 3. 生产构建(产物输出到 dist/)
 npm run build
-
-# 4. 本地预览构建产物
 npm run preview
 ```
 
----
+## 模型说明
 
-## 🤖 模型说明与复现
+当前 `public/model.json` schema 为 `version: 2`、`kind: "calibrated_lightgbm_pipeline"`，包含完整前端推理所需内容：
 
-### 它是怎么工作的
+- 28 道可作答题的字段、题干、选项与编码值；
+- 三个任务的预处理参数、LightGBM 树结构和 isotonic 校准器；
+- 来自 `models/metrics.json` 的当前 5 折 OOF 指标；
+- 九宫格人格映射、人格分布表与财务韧性分说明。
 
-1. **标签来自真实问卷**:金融素养用 Big-5 客观题(0–5 答对数 → 低/中/高);风险偏好用受访者自报的投资风险意愿(→ 保守/平衡/进取);财务韧性用应急筹资、储蓄、账单与债务组合(→ 脆弱/韧性充足)。
-2. **输入是可作答的特征**:测试中的 16 道题对应年龄、性别、学历、收入档、是否持有投资/退休账户、财务满意度、信用自评、自评理财能力等——**每个任务都已剔除其标签来源题以防泄漏**。
-3. **三个随机森林**:各 60 棵树,在分层子样本上训练。导出的 `model.json` 包含每棵树的结构、问卷题目与选项、九宫格人格映射及元数据。
-4. **诚实的成绩单**(5 折交叉验证宏 F1,见网站「方法」页与 `model.json`):金融素养 ≈ 0.53,风险偏好 ≈ 0.53,财务韧性 ≈ 0.81。财务韧性最易预测,素养与风险为中等可预测——与「客观资源约束比主观知识/态度更易被特征解释」一致。
+`public/model-meta.json` 只保留题目、指标、人格映射与韧性说明，不包含树结构和校准器，用于让问卷、图鉴和方法页更快打开。
 
-### 重新生成 `model.json`
+任务口径：
 
-`model.json` 由 `model-export/export_rf.py` 生成。该脚本依赖**主分析项目**的真实数据与 `src/persona.py`(人格定义)。复现步骤:
+1. **金融素养**：Big-5 客观题答对数构成低 / 中 / 高标签。
+2. **风险偏好**：J2 自报投资风险意愿构成保守 / 平衡 / 进取标签。
+3. **财务韧性**：应急筹资、储蓄、账单与债务组合构成脆弱 / 韧性充足标签。
+
+随机森林与决策树仍保留在研究报告中，作为模型对比、课程要求与可解释性材料；网站当前上线推理使用全量 LightGBM 主模型。
+
+## 重新生成 `model.json`
+
+在仓库根目录运行：
 
 ```bash
-# 在主分析项目(含 data/processed 与 src/)根目录下:
-python export_rf.py        # 产出 export/model.json
-# 然后用 Node 核对推理一致性(可选),最后把 model.json 拷到本站 public/
+python finance-persona-web/model-export/export_model.py --validation-cases 200
 ```
 
-> `model.json` 约 4.7 MB,EdgeOne 会自动 gzip(传输约 ~1 MB);站点在进入测试时才按需 `fetch`,并带加载动画。
+脚本会读取根目录的 `models/literacy_main.pkl`、`models/risk_main.pkl`、`models/resilience_main.pkl`、`models/metrics.json`、`paper/tables/persona_grid_distribution.csv` 与 `src/persona.py`，然后写入：
 
-### 关于中文本地化(重要)
-
-问卷中的**收入(人民币档位)**、**职工基本养老保险 / 企业年金**、**个人养老金 / 商业养老保险**等为面向中文用户的本地化表述;但模型仍以**原始美国 NFCS 样本**训练,这些字段在模型内部按**相对档位 / 是否持有**理解,而非按人民币绝对金额。因此中文版结果应作为**自我认识与教育参考**,而非精确测量。信用卡题的“没有(0 张)”对应 NFCS 中“无信用卡”这一真实取值,模型已在该取值上训练。
-
----
-
-## ☁️ 部署到 Tencent EdgeOne
-
-本站是纯静态产物(`dist/`),且使用 **hash 路由**,因此**无需任何 URL 重写规则**。任选其一:
-
-### 方式 A:EdgeOne Pages 关联 Git 仓库(推荐)
-
-1. 把本项目推送到 GitHub / GitLab 等仓库。
-2. 登录 **腾讯云 EdgeOne 控制台 → Pages → 创建项目 → 导入 Git 仓库**。
-3. 构建配置:
-   - **框架预设**:Vue / Vite(或「其它」)
-   - **安装命令**:`npm install`
-   - **构建命令**:`npm run build`
-   - **输出目录**:`dist`
-4. 部署完成后即获得 `*.edgeone.app` 域名,可再绑定自定义域名并自动签发证书。
-
-### 方式 B:直接上传构建产物
-
-```bash
-npm run build      # 生成 dist/
+```text
+finance-persona-web/public/model.json
+finance-persona-web/public/model-meta.json
+finance-persona-web/model-export/export/validation_cases.json
 ```
-在 EdgeOne Pages **「直接上传」** 中上传整个 `dist/` 目录即可。
 
-### 方式 C:EdgeOne CLI
+核对浏览器推理与导出样本：
 
 ```bash
-npm i -g edgeone
-edgeone pages init      # 按提示登录与初始化
+cd finance-persona-web
+node model-export/validate_model.mjs
+```
+
+验证要求是三任务预测类别完全一致，概率最大误差不超过 `1e-5`。
+
+## 部署
+
+本站是纯静态产物，且使用 hash 路由，因此不需要后端服务，也不需要 SPA 回退规则。
+
+```bash
 npm run build
-edgeone pages deploy ./dist
 ```
 
-> 若你改用 `createWebHistory`(去掉 URL 中的 `#`),则需在 EdgeOne 配置「SPA 回退」:将未命中的路径重写到 `/index.html`。当前默认 hash 模式无需此步。
+将 `dist/` 上传到任意静态托管即可。运行时只需要构建产物中的静态文件，不需要 Python、`.pkl` 模型或数据库。
 
----
+## 二次开发
 
-## 🎨 二次开发
+- **改文案**：编辑 `src/data/content.js` 和各 `src/views/*.vue`。
+- **改图表**：把图片放入 `public/figures/`，再更新 `content.js` 或页面引用。
+- **改人格名称 / 描述 / 配色**：更新根项目 `src/persona.py` 后重新导出 `model.json`。
+- **改题目或模型**：更新根项目特征/模型后重新运行 `model-export/export_model.py`；前端会按新版 `model.json` 自动渲染问卷。
 
-- **改文案**:`src/data/content.js`(维度介绍、方法说明、免责声明)。
-- **改配色 / 字体 / 圆角**:`src/styles/tokens.css` 顶部的 CSS 变量(如 `--jade`、`--gold`、`--paper`)。
-- **改人格名称 / 描述 / 配色**:在主项目的 `src/persona.py` 修改后重跑 `export_rf.py` 重新导出。
-- **增删题目或更换模型**:在 `export_rf.py` 的 `QUIZ` 规格里增删题目并重训导出;`model.json` 即问卷与模型的**单一数据源**,前端会自动按其渲染题目,无需改前端代码。
+## 数据来源与免责声明
 
----
-
-## 📜 数据来源与免责声明
-
-- **数据来源**:FINRA Investor Education Foundation · National Financial Capability Study(NFCS)2009–2024。<https://finrafoundation.org/nfcs-data-and-downloads>
-- **免责声明**:本测试基于美国 NFCS 调查样本训练,结果为**统计推断而非精确测量**,且**不构成任何投资建议**。NFCS 为非概率配额样本,结论仅供自我认识与教育参考。
-
-## License
-
-代码可用于学习与课程作业用途。NFCS 数据版权归 FINRA Foundation 所有,请遵循其使用条款。
+- **数据来源**：FINRA Investor Education Foundation · National Financial Capability Study (NFCS) 2009-2024。<https://finrafoundation.org/nfcs-data-and-downloads>
+- **免责声明**：本测试基于美国 NFCS 调查样本训练，结果是统计推断与教育参考，不构成任何投资建议。

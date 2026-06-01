@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { store, loadModel, setAnswer, resetQuiz, compute } from '../store.js'
+import { store, loadMeta, preloadModel, setAnswer, resetQuiz, compute } from '../store.js'
 import ProgressBar from '../components/ProgressBar.vue'
 
 const router = useRouter()
@@ -10,34 +10,52 @@ const error = ref('')
 const idx = ref(0)
 const dir = ref(1) // 切换方向,用于过渡
 
-const questions = computed(() => store.model ? store.model.features : [])
+const questions = computed(() => store.meta ? store.meta.features : [])
 const total = computed(() => questions.value.length)
 const q = computed(() => questions.value[idx.value])
 const selected = computed(() => store.answers[q.value?.field])
 
 onMounted(async () => {
-  try { await loadModel(); ready.value = true }
+  try { await loadMeta(); ready.value = true; preloadModel() }
   catch (e) { error.value = e.message || '模型加载失败' }
 })
 
 let advancing = false
-async function choose(value) {
+function goNext() {
+  if (idx.value < total.value - 1) {
+    dir.value = 1
+    idx.value++
+    advancing = false
+  } else {
+    advancing = false
+    finish()
+  }
+}
+function choose(value) {
   if (advancing) return
   setAnswer(q.value.field, value)
   advancing = true
-  await new Promise(r => setTimeout(r, 180)) // 选中反馈
-  advancing = false
-  if (idx.value < total.value - 1) { dir.value = 1; idx.value++ }
-  else { await finish() }
+  requestAnimationFrame(goNext)
 }
-function skip() { setAnswer(q.value.field, null); if (idx.value < total.value - 1) { dir.value = 1; idx.value++ } else finish() }
+function skip() {
+  if (advancing) return
+  setAnswer(q.value.field, null)
+  advancing = true
+  requestAnimationFrame(goNext)
+}
 function back() { if (idx.value > 0) { dir.value = -1; idx.value-- } }
 
 const finishing = ref(false)
 async function finish() {
+  if (finishing.value) return
   finishing.value = true
-  await compute()
-  router.push('/result')
+  try {
+    await compute()
+    router.push('/result')
+  } catch (e) {
+    error.value = e.message || '模型分析失败'
+    finishing.value = false
+  }
 }
 function restart() { resetQuiz(); idx.value = 0 }
 </script>
@@ -48,7 +66,7 @@ function restart() { resetQuiz(); idx.value = 0 }
       <!-- 加载 -->
       <div v-if="!ready && !error" class="state">
         <div class="spinner"></div>
-        <p class="muted">正在载入随机森林模型…</p>
+        <p class="muted">正在载入 LightGBM 模型…</p>
       </div>
       <div v-else-if="error" class="state">
         <p class="danger">⚠ {{ error }}</p>
@@ -68,7 +86,7 @@ function restart() { resetQuiz(); idx.value = 0 }
           <ProgressBar :value="idx+1" :total="total" />
         </div>
 
-        <transition :name="dir>0 ? 'q-next' : 'q-prev'" mode="out-in">
+        <transition :name="dir>0 ? 'q-next' : 'q-prev'">
           <div :key="q.field" class="q-body">
             <p class="q-no eyebrow">问题 {{ idx+1 }}</p>
             <h2 class="q-title">{{ q.q }}</h2>
@@ -126,7 +144,7 @@ function restart() { resetQuiz(); idx.value = 0 }
 .restart{text-align:center;margin-top:22px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:.88rem}
 
 /* 题目切换过渡 */
-.q-next-enter-active,.q-next-leave-active,.q-prev-enter-active,.q-prev-leave-active{transition:all .3s var(--ease)}
+.q-next-enter-active,.q-next-leave-active,.q-prev-enter-active,.q-prev-leave-active{transition:opacity .16s var(--ease),transform .16s var(--ease)}
 .q-next-enter-from{opacity:0;transform:translateX(26px)}
 .q-next-leave-to{opacity:0;transform:translateX(-26px)}
 .q-prev-enter-from{opacity:0;transform:translateX(-26px)}

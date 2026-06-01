@@ -134,9 +134,11 @@ python -m src.predict_persona --input notes/examples/persona_test_template.csv -
 - 论文表：`paper/tables/*.csv`
 - 清洗缓存：`data/processed/*.csv`
 
-## 7. 做网站最少需要哪些文件
+## 7. 网站部署与模型导出
 
-如果你后面要把结果做成网站，最少要带上：
+如果使用本仓库随附的 [finance-persona-web](finance-persona-web) 静态站，最终上线不需要后端，也不需要把 `.pkl` 模型部署到服务器。部署包只需要 Vite 构建出的静态文件，其中 `public/model.json` 是由当前模型导出的浏览器可推理版本，`public/model-meta.json` 是轻量题目/指标/人格元数据。
+
+重新生成网站模型文件时，需要在本地分析项目中保留：
 
 - [src/predict_persona.py](src/predict_persona.py)
 - [src/persona.py](src/persona.py)
@@ -146,7 +148,13 @@ python -m src.predict_persona --input notes/examples/persona_test_template.csv -
 - `models/resilience_main.pkl`
 - `models/metrics.json`
 
-通常 `models/` 需要一起部署到网站后端，因为网站推理本身就依赖这些训练好的模型文件。
+然后运行：
+
+```bash
+python finance-persona-web/model-export/export_model.py --validation-cases 200
+```
+
+脚本会写入 `finance-persona-web/public/model.json` 与 `finance-persona-web/public/model-meta.json`；网站运行时读取这两个 JSON 和静态图片。
 
 更完整的交接说明见 [notes/PROJECT_GUIDE.md](notes/PROJECT_GUIDE.md)。
 
@@ -165,7 +173,7 @@ python -m src.predict_persona --input notes/examples/persona_test_template.csv -
 - `paper/理财人格x投资人格_完整论文.md` — 当前论文主文档,已经把原主论文与树模型专项报告合并为单一完整论文,包含实证研究正文、树模型分析增强章节、金融人格图鉴与可复现性声明。
 
 **配置(`src/config.py` 新增 H 节)**
-- `FIT_MAX_ROWS`(默认 `0`=全量):单核环境下可设为如 `50000` 做分层子采样训练(指标与全量相差 ≤0.005)。仓库随附的模型/图为 5 万行预览版。
+- `FIT_MAX_ROWS`(默认 `0`=全量):单核环境下可设为如 `50000` 做分层子采样训练预览与烟测。当前仓库随附的 `models/*.pkl`、`models/metrics.json` 与论文主图为全量 LightGBM 口径；调参与学习曲线等耗时诊断仍可按配置使用子样本。
 - `TUNE_MAX_ROWS` / `DT_DEPTH_GRID` / `RF_GRID` / `TREE_VIZ_TASK` — 调参与决策树报告的规模与口径。
 - `RUN_TUNING` / `RUN_TREE_REPORT` / `RUN_PERSONA_ASSETS` — 这三个附加阶段已接入 `run_all.py`,默认随主流程一起跑。
 

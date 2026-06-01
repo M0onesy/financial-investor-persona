@@ -6,7 +6,7 @@ import { dataSource } from '../data/content.js'
     <div class="container ft-in">
       <div>
         <div class="ft-brand">◆ 金融人格 · 理财 × 投资</div>
-        <p class="faint">基于真实 NFCS 调查数据训练的随机森林,在你的浏览器中完成推理。</p>
+        <p class="faint">基于真实 NFCS 调查数据训练的 LightGBM 模型,在你的浏览器中完成推理。</p>
       </div>
       <div class="ft-meta faint">
         <a :href="dataSource.url" target="_blank" rel="noopener">数据来源:FINRA Foundation · NFCS</a>

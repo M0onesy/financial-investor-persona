@@ -6,7 +6,7 @@
 - 数据从哪里来，怎么进入模型
 - 在哪里改配置，怎么一键跑完整流程
 - 单人测试问卷填哪里，运行哪个入口，结果输出到哪
-- 做网站时要带哪些文件，`models/` 是否需要部署
+- 做网站时如何导出 `model.json` / `model-meta.json`，以及最终静态部署是否需要 `models/`
 - `src/` 每个模块、每个核心函数负责什么，改动后会影响哪里
 
 如果你手头还有旧 walkthrough、早期设计文档或课堂草稿，与本文件不一致时，以当前代码和本文件为准。
@@ -64,16 +64,19 @@
 
 ### 2.3 做网站时 `models/` 要不要上传
 
-要。
+最终静态网站不需要上传 `models/*.pkl`，也不需要后端。
 
-当前网站后端如果要直接做在线预测，必须能访问这些文件：
+当前站点在 [finance-persona-web](../finance-persona-web) 下，部署时只发布 Vite 构建出的 `dist/`。浏览器运行时会读取随站发布的 `public/model-meta.json` 和 `public/model.json`；它们由本地导出脚本把当前 `models/*.pkl`、`models/metrics.json`、人格映射和论文表格转成可前端展示与推理的 LightGBM / 校准管线。
 
-- [models/literacy_main.pkl](../models/literacy_main.pkl)
-- [models/risk_main.pkl](../models/risk_main.pkl)
-- [models/resilience_main.pkl](../models/resilience_main.pkl)
-- [models/metrics.json](../models/metrics.json)
+重新导出：
 
-原因很简单：网站推理不是重新训练，而是直接加载现成模型做 `predict_proba`。
+```bash
+python finance-persona-web/model-export/export_model.py --validation-cases 200
+cd finance-persona-web
+node model-export/validate_model.mjs
+```
+
+`models/*.pkl` 仍是分析项目和导出阶段的权威源，但不进入最终静态托管产物。
 
 ## 3. 当前数据口径
 
@@ -225,55 +228,49 @@ data/raw 官方镜像
 
 ## 8. 网站团队接手指南
 
-### 8.1 网站后端最适合复用哪个入口
+### 8.1 当前网站最适合复用哪个入口
 
-优先级如下：
+静态网站直接复用 [finance-persona-web](../finance-persona-web)。核心入口是：
 
-1. `src.predict_persona.predict_dataframe(df)`
-2. `src.predict_persona.predict_file(input_path, output_path)`
-3. `src.persona.PersonaEngine`
+1. `finance-persona-web/model-export/export_model.py`：把当前 pkl 模型导出成 `public/model.json` 与轻量 `public/model-meta.json`
+2. `finance-persona-web/src/rf.js`：浏览器端 LightGBM + isotonic 校准推理
+3. `finance-persona-web/src/store.js`：加载模型、保存作答、计算结果
 
-推荐直接把前端表单数据整理成一个单行 `DataFrame`，然后调用 `predict_dataframe()`。
+Python 侧的 `src.predict_persona.predict_dataframe(df)`、`predict_file()` 和 `src.persona.PersonaEngine` 仍用于本地批量预测、Excel/CSV 流程或研究复核，不再作为网站上线的后端依赖。
 
-### 8.2 做网站最少需要哪些文件
+### 8.2 网站最少需要哪些文件
 
-核心代码：
-
-- [src/config.py](../src/config.py)
-- [src/persona.py](../src/persona.py)
-- [src/predict_persona.py](../src/predict_persona.py)
-
-模型与元数据：
+开发和重新导出时需要：
 
 - [models/literacy_main.pkl](../models/literacy_main.pkl)
 - [models/risk_main.pkl](../models/risk_main.pkl)
 - [models/resilience_main.pkl](../models/resilience_main.pkl)
 - [models/metrics.json](../models/metrics.json)
+- [src/persona.py](../src/persona.py)
+- [src/predict_persona.py](../src/predict_persona.py)
+- [paper/tables/persona_grid_distribution.csv](../paper/tables/persona_grid_distribution.csv)
 
-可选展示素材：
+最终部署时只需要 `finance-persona-web/dist/` 里的静态文件。`models/*.pkl`、Python 源码和原始数据不需要进入线上站点。
 
-- [paper/figures](../paper/figures)
-- [paper/tables](../paper/tables)
-
-### 8.3 网站后端怎么接
+### 8.3 网站怎么接模型
 
 推荐模式：
 
-1. 服务启动时常驻加载 `PersonaEngine`
-2. 前端提交中文字段
-3. 后端把中文字段组装成 `DataFrame`
-4. 调用 `predict_dataframe()`
-5. 返回类别、概率、韧性分和文字解释
+1. 在本地运行 `export_model.py` 生成 `public/model.json` 和 `public/model-meta.json`
+2. 用 `validate_model.mjs` 核对 JS 推理与 Python 模型导出样本一致
+3. 运行 `npm run build`
+4. 上传 `dist/` 到静态托管
 
-不要把 `A3a`、`B14`、`P51` 这类 NFCS 编码直接暴露给前端。前端应该只见中文问卷字段。
+问卷题目、选项、指标和人格映射在轻量 `model-meta.json` 内；预处理参数、LightGBM 树和校准器在完整 `model.json` 内。前端不需要暴露 `A3a`、`B14`、`P51` 这类 NFCS 编码给用户，只按导出的中文题干和选项渲染。
 
 ### 8.4 上线前要检查什么
 
-- 模型文件是否随服务一起部署
-- 中文字体是否完整，避免导出乱码
-- 输出目录是否可写
-- 输入校验是否和问卷模板一致
-- 是否避免每次请求都重新 `joblib.load()`
+- `public/model.json` 是否为 `version: 2`、`kind: "calibrated_lightgbm_pipeline"`
+- `model-meta.json` 是否包含 28 个可作答特征和三任务当前指标，且不包含大体积树结构
+- `node model-export/validate_model.mjs` 是否通过
+- `npm run build` 是否通过
+- 首页和 `content.js` 引用的图片是否都存在于 `public/figures`
+- 页面文案是否仍把当前上线模型误写成旧版随机森林或 16 题
 
 ## 9. 结果文件怎么看
 
@@ -467,20 +464,20 @@ data/raw 官方镜像
 |---|---|---|---|---|
 | `resilience_to_score(p_resilient)` | 韧性充足概率 | 0-100 分数 | `PersonaEngine` | 单人结果展示依赖它 |
 | `classify_persona(lit_class, risk_class)` | 两个类别 | 人格名称与描述 | `PersonaEngine` | 九宫格映射核心 |
-| `PersonaEngine` | 无 | 加载好的三模型引擎 | `predict_persona.py` | 网站后端应复用它 |
+| `PersonaEngine` | 无 | 加载好的三模型引擎 | `predict_persona.py`、导出校验 | Python 批量预测与研究复核依赖它;静态网站不直接调用 |
 | `PersonaEngine.predict_proba_bundle(X_row)` | 单行特征 | 全概率结果包 | `predict_persona.py` | 当前最完整的推理结果 |
 | `PersonaEngine.predict(X_row)` | 单行特征 | 精简结果包 | 外部可选调用 | 只返回最终结果，不含全概率 |
 | `grid_distribution(df)` | 带标签数据 | 九宫格分布表 | `run_all.py` | 导出论文表用 |
 
 ### 10.11 `src/predict_persona.py`
 
-定位：问卷入口、批量推理入口、网站后端最适合复用的一层。
+定位：问卷入口、批量推理入口、导出阶段特征规格来源。
 
 #### 最重要的公共接口
 
 | 接口 | 用途 |
 |---|---|
-| `predict_dataframe(df)` | 给网站后端或 Python 代码直接调用 |
+| `predict_dataframe(df)` | 给 Python 批量预测或研究复核调用 |
 | `predict_file(input_path, output_path)` | 给命令行或批量文件流程调用 |
 | `write_questionnaire(path)` | 生成 Excel 问卷模板 |
 | `write_template(path)` | 生成 CSV 稳定模板 |
@@ -610,7 +607,7 @@ RUN_FIGURES = False
 
 - `src/predict_persona.py` 里的 `FIELD_SPECS`
 
-不要先去手工改模板文件，因为模板文件本来就是从 `FIELD_SPECS` 派生出来的。
+不要先去手工改模板文件，因为模板文件和网站 `model-meta.json` 都从 `FIELD_SPECS` 派生。改完后重新运行 `finance-persona-web/model-export/export_model.py`，前端问卷会随新版导出自动更新。
 
 ## 14. 仓库文件索引
 

@@ -1,10 +1,21 @@
 <script setup>
+import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import PersonaEmblem from '../components/PersonaEmblem.vue'
 import Counter from '../components/Counter.vue'
 import { dimensions, facts } from '../data/content.js'
+import { loadMeta, preloadModel } from '../store.js'
 const router = useRouter()
 const emblems = ['rocket','scale','shield','uparrow','yinyang','piggy','dice','book','seedling']
+const fig = (name) => import.meta.env.BASE_URL + 'figures/' + name
+function warmQuiz() {
+  loadMeta().then(() => preloadModel()).catch(() => {})
+}
+onMounted(() => {
+  const warm = () => loadMeta().catch(() => {})
+  if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 1500 })
+  else window.setTimeout(warm, 600)
+})
 </script>
 
 <template>
@@ -27,11 +38,11 @@ const emblems = ['rocket','scale','shield','uparrow','yinyang','piggy','dice','b
           <p class="eyebrow on rise">Financial Personality · NFCS 2009–2024</p>
           <h1 class="rise d1">读懂你的<br><span class="gold-text">理财与投资人格</span></h1>
           <p class="lead rise d2">
-            回答十余个轻松的问题,由在 <strong>16 万真实金融行为样本</strong>上训练的随机森林,
+            回答 28 个轻松的问题,由在 <strong>16 万真实金融行为样本</strong>上训练的 LightGBM 模型,
             推断你的金融素养与风险偏好,落入九种人格之一,并附一份财务韧性分。
           </p>
           <div class="hero-cta rise d3">
-            <button class="btn btn-primary" @click="router.push('/quiz')">开始测试 →</button>
+            <button class="btn btn-primary" @pointerenter="warmQuiz" @focus="warmQuiz" @touchstart.passive="warmQuiz" @click="router.push('/quiz')">开始测试 →</button>
             <button class="btn btn-ghost-light" @click="router.push('/data')">查看数据分析</button>
           </div>
           <p class="trust rise d4">约 2 分钟 · 无需注册 · 全程在你的浏览器中完成推理</p>
@@ -83,15 +94,20 @@ const emblems = ['rocket','scale','shield','uparrow','yinyang','piggy','dice','b
     <section class="container">
       <div class="insight">
         <div class="insight-bg" aria-hidden="true"><span class="blob b1"></span></div>
-        <div class="insight-text">
-          <p class="eyebrow on">来自真实数据</p>
-          <h3>这套画像背后,<br>是十余年的金融行为追踪</h3>
-          <p>“中间档”最难判定、财务满意度与资产参与度最能解释画像、近年家庭财务重新承压——这些洞察都在数据分析页。</p>
-          <button class="btn btn-ghost-light" @click="router.push('/data')">进入数据分析 →</button>
-        </div>
-        <div class="insight-stat">
-          <div class="big gold-text">21%</div>
-          <p>最常见人格「稳健配置师」<br>(高素养 × 平衡)的占比</p>
+        <figure class="insight-fig">
+          <img :src="fig('F14_persona_grid.png')" alt="九宫格金融人格真实分布图" loading="lazy" />
+        </figure>
+        <div class="insight-side">
+          <div class="insight-text">
+            <p class="eyebrow on">来自真实数据</p>
+            <h3>这套画像背后,<br>是十余年的金融行为追踪</h3>
+            <p>“中间档”最难判定、财务满意度与资产参与度最能解释画像、近年家庭财务重新承压——这些洞察都在数据分析页。</p>
+            <button class="btn btn-ghost-light" @click="router.push('/data')">进入数据分析 →</button>
+          </div>
+          <div class="insight-stat">
+            <div class="big gold-text">21.12%</div>
+            <p>最常见人格「稳健配置师」<br>(高素养 × 平衡)的占比</p>
+          </div>
         </div>
       </div>
     </section>
@@ -115,7 +131,7 @@ const emblems = ['rocket','scale','shield','uparrow','yinyang','piggy','dice','b
         <div class="cta-bg" aria-hidden="true"><span class="blob b2"></span><span class="blob b3"></span></div>
         <h2>准备好认识你的<span class="gold-text">金融人格</span>了吗?</h2>
         <p>两分钟,一份由真实数据训练的模型为你写就的画像。</p>
-        <button class="btn btn-primary big-cta" @click="router.push('/quiz')">立即开始测试 →</button>
+        <button class="btn btn-primary big-cta" @pointerenter="warmQuiz" @focus="warmQuiz" @touchstart.passive="warmQuiz" @click="router.push('/quiz')">立即开始测试 →</button>
       </div>
     </section>
   </main>
@@ -189,15 +205,18 @@ const emblems = ['rocket','scale','shield','uparrow','yinyang','piggy','dice','b
 
 /* INSIGHT(深色) */
 .insight{position:relative;margin-top:40px;border-radius:var(--r-xl);overflow:hidden;background:var(--grad-navy);
-  display:grid;grid-template-columns:1.5fr 1fr;gap:30px;align-items:center;padding:42px 44px;color:var(--on-dark);box-shadow:var(--shadow-lg)}
+  display:grid;grid-template-columns:minmax(360px,.95fr) minmax(320px,.85fr);gap:36px;align-items:center;padding:42px 46px;color:var(--on-dark);box-shadow:var(--shadow-lg)}
 .insight-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
 .insight-bg .blob{position:absolute;width:380px;height:380px;border-radius:50%;filter:blur(70px);opacity:.4;background:#a9762a;top:-120px;right:-60px}
 .insight>*{position:relative;z-index:1}
+.insight-fig{justify-self:center;width:min(100%,460px);margin:0;background:#fffdf8;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.22)}
+.insight-fig img{width:100%;height:auto;border-radius:10px}
+.insight-side{display:grid;gap:24px;align-content:center;max-width:420px}
 .insight h3{font-size:1.7rem;color:#fff;margin:8px 0 12px}
 .insight p{color:var(--on-dark-soft);margin-bottom:18px}
-.insight-stat{text-align:center;border-left:1px solid rgba(255,255,255,.14);padding-left:26px}
+.insight-stat{display:flex;align-items:center;gap:20px;border-top:1px solid rgba(255,255,255,.14);padding-top:22px}
 .insight-stat .big{font-family:var(--serif);font-weight:700;font-size:3.6rem;line-height:1}
-.insight-stat p{color:var(--on-dark-soft);font-size:.92rem;margin-top:8px}
+.insight-stat p{color:var(--on-dark-soft);font-size:.92rem;margin:0}
 
 /* NINE */
 .nine-row{display:grid;grid-template-columns:repeat(9,1fr);gap:12px}
@@ -224,9 +243,14 @@ const emblems = ['rocket','scale','shield','uparrow','yinyang','piggy','dice','b
   .stats{grid-template-columns:repeat(2,1fr);gap:14px}
   .stat:nth-child(3)::before,.stat:nth-child(2)::before,.stat:nth-child(4)::before{display:none}
   .dim-grid{grid-template-columns:1fr}
-  .insight{grid-template-columns:1fr;padding:32px 26px}
-  .insight-stat{border-left:none;border-top:1px solid rgba(255,255,255,.14);padding-left:0;padding-top:20px}
+  .insight{grid-template-columns:1fr;padding:28px 22px;gap:24px}
+  .insight-side{max-width:none}
+  .insight-stat{padding-top:20px}
   .nine-row{grid-template-columns:repeat(5,1fr)}
   .sec-head.row{flex-direction:column;align-items:flex-start;gap:14px}
+}
+@media (max-width:560px){
+  .insight-stat{display:block;text-align:center}
+  .insight-stat p{margin-top:8px}
 }
 </style>

@@ -1,18 +1,18 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { store, loadModel } from '../store.js'
+import { store, loadMeta } from '../store.js'
 import PersonaEmblem from '../components/PersonaEmblem.vue'
 
 const ready = ref(false)
 const open = ref(null)
 const litOrder = ['高','中','低']; const riskOrder = ['进取','平衡','保守']
 const cells = computed(() => {
-  if(!store.model) return []
-  const g=store.model.persona_grid, out=[]
+  if(!store.meta) return []
+  const g=store.meta.persona_grid, out=[]
   for(const lit of litOrder) for(const risk of riskOrder){ const p=g[`${lit}|${risk}`]; if(p) out.push({...p,lit,risk}) }
   return out
 })
-onMounted(async () => { await loadModel(); ready.value = true })
+onMounted(async () => { await loadMeta(); ready.value = true })
 </script>
 
 <template>
