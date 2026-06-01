@@ -10,6 +10,6 @@ defineProps({ value: { type: Number, default: 0 }, total: { type: Number, defaul
 <style scoped>
 .pb{display:flex;align-items:center;gap:14px}
 .pb-track{flex:1;height:7px;background:var(--paper-2);border-radius:999px;overflow:hidden}
-.pb-fill{height:100%;background:var(--grad-gold);border-radius:999px;transition:width .18s var(--ease)}
+.pb-fill{height:100%;background:var(--grad-gold);border-radius:999px;transition:width .5s var(--ease)}
 .pb-label{font-size:.85rem;font-weight:600;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
 </style>

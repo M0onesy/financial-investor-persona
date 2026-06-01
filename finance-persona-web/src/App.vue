@@ -26,7 +26,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   <div class="scroll-progress" :style="{ width: progress + '%' }"></div>
   <NavBar />
   <RouterView v-slot="{ Component }">
-    <transition name="page"><component :is="Component" /></transition>
+    <transition name="page" mode="out-in"><component :is="Component" /></transition>
   </RouterView>
   <AppFooter />
 </template>

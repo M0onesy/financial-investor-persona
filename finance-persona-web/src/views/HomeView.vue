@@ -205,13 +205,14 @@ onMounted(() => {
 
 /* INSIGHT(深色) */
 .insight{position:relative;margin-top:40px;border-radius:var(--r-xl);overflow:hidden;background:var(--grad-navy);
-  display:grid;grid-template-columns:minmax(360px,.95fr) minmax(320px,.85fr);gap:36px;align-items:center;padding:42px 46px;color:var(--on-dark);box-shadow:var(--shadow-lg)}
+  display:grid;grid-template-columns:minmax(320px,.86fr) minmax(360px,1fr);grid-template-areas:"copy figure";
+  gap:46px;align-items:center;padding:42px 46px;color:var(--on-dark);box-shadow:var(--shadow-lg)}
 .insight-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
 .insight-bg .blob{position:absolute;width:380px;height:380px;border-radius:50%;filter:blur(70px);opacity:.4;background:#a9762a;top:-120px;right:-60px}
 .insight>*{position:relative;z-index:1}
-.insight-fig{justify-self:center;width:min(100%,460px);margin:0;background:#fffdf8;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.22)}
+.insight-fig{grid-area:figure;justify-self:center;align-self:center;width:min(100%,460px);margin:0;background:#fffdf8;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.22)}
 .insight-fig img{width:100%;height:auto;border-radius:10px}
-.insight-side{display:grid;gap:24px;align-content:center;max-width:420px}
+.insight-side{grid-area:copy;display:grid;gap:24px;align-content:center;justify-self:start;align-self:center;max-width:440px}
 .insight h3{font-size:1.7rem;color:#fff;margin:8px 0 12px}
 .insight p{color:var(--on-dark-soft);margin-bottom:18px}
 .insight-stat{display:flex;align-items:center;gap:20px;border-top:1px solid rgba(255,255,255,.14);padding-top:22px}
@@ -243,8 +244,8 @@ onMounted(() => {
   .stats{grid-template-columns:repeat(2,1fr);gap:14px}
   .stat:nth-child(3)::before,.stat:nth-child(2)::before,.stat:nth-child(4)::before{display:none}
   .dim-grid{grid-template-columns:1fr}
-  .insight{grid-template-columns:1fr;padding:28px 22px;gap:24px}
-  .insight-side{max-width:none}
+  .insight{grid-template-columns:1fr;grid-template-areas:"figure" "copy";padding:28px 22px;gap:24px}
+  .insight-side{max-width:none;justify-self:stretch}
   .insight-stat{padding-top:20px}
   .nine-row{grid-template-columns:repeat(5,1fr)}
   .sec-head.row{flex-direction:column;align-items:flex-start;gap:14px}

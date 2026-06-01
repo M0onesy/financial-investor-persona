@@ -86,7 +86,7 @@ function restart() { resetQuiz(); idx.value = 0 }
           <ProgressBar :value="idx+1" :total="total" />
         </div>
 
-        <transition :name="dir>0 ? 'q-next' : 'q-prev'">
+        <transition :name="dir>0 ? 'q-next' : 'q-prev'" mode="out-in">
           <div :key="q.field" class="q-body">
             <p class="q-no eyebrow">问题 {{ idx+1 }}</p>
             <h2 class="q-title">{{ q.q }}</h2>
@@ -144,7 +144,7 @@ function restart() { resetQuiz(); idx.value = 0 }
 .restart{text-align:center;margin-top:22px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:.88rem}
 
 /* 题目切换过渡 */
-.q-next-enter-active,.q-next-leave-active,.q-prev-enter-active,.q-prev-leave-active{transition:opacity .16s var(--ease),transform .16s var(--ease)}
+.q-next-enter-active,.q-next-leave-active,.q-prev-enter-active,.q-prev-leave-active{transition:all .3s var(--ease)}
 .q-next-enter-from{opacity:0;transform:translateX(26px)}
 .q-next-leave-to{opacity:0;transform:translateX(-26px)}
 .q-prev-enter-from{opacity:0;transform:translateX(-26px)}

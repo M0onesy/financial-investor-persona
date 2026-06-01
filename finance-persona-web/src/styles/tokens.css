@@ -115,9 +115,9 @@ img{max-width:100%;display:block}
 .rise{animation:rise .75s var(--ease) both}
 .d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}.d5{animation-delay:.4s}.d6{animation-delay:.48s}.d7{animation-delay:.56s}.d8{animation-delay:.64s}
 
-.page-enter-active,.page-leave-active{transition:opacity .18s var(--ease),transform .18s var(--ease)}
-.page-enter-from{opacity:0;transform:translateY(8px)}
-.page-leave-to{opacity:0;transform:translateY(-6px)}
+.page-enter-active,.page-leave-active{transition:opacity .38s var(--ease),transform .38s var(--ease)}
+.page-enter-from{opacity:0;transform:translateY(12px)}
+.page-leave-to{opacity:0;transform:translateY(-8px)}
 
 @media (max-width:640px){.container{padding:0 20px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
