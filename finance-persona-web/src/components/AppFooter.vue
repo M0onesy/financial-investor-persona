@@ -10,6 +10,7 @@ import { dataSource } from '../data/content.js'
       </div>
       <div class="ft-meta faint">
         <a :href="dataSource.url" target="_blank" rel="noopener">数据来源:FINRA Foundation · NFCS</a>
+        <a href="https://github.com/M0onesy/financial-investor-persona.git" target="_blank" rel="noopener">GitHub 仓库:M0onesy/financial-investor-persona</a>
         <span>结果为统计推断,不构成投资建议。</span>
       </div>
     </div>
