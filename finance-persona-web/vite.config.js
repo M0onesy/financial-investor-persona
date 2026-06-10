@@ -1,9 +1,19 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-// base: './' 让产物可部署在任意路径(含 EdgeOne 子目录)。
+// Keep built assets portable across static hosting subpaths.
 export default defineConfig({
   plugins: [vue()],
   base: './',
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true
+  },
+  preview: {
+    host: '127.0.0.1',
+    port: 4173,
+    strictPort: true
+  },
   build: { target: 'es2020', chunkSizeWarningLimit: 1200 }
 })

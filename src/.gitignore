@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Do not commit FINRA NFCS raw data.
+data/raw/*
+!data/raw/.gitkeep
+
+# Processed real-data caches are reproducible and large.
+data/processed/*.csv
+data/processed/*.json
+!data/processed/.gitkeep
+
+# Synthetic intermediate data can be regenerated.
+data/synthetic/*.csv

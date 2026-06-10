@@ -84,6 +84,10 @@ async function copyResult(){
         <button class="btn btn-ghost" @click="copyResult">复制结果</button>
       </div>
 
+      <button class="whatif-cta rise d4" @click="router.push({ path: '/method', query: { lab: 'whatif' } })">
+        改变什么最能提升你的韧性?去 What-if 实验台,让模型当场回答 →
+      </button>
+
       <p class="disc faint rise d5">{{ disclaimer }}
         <RouterLink to="/method" class="ulink">模型是怎么算的？</RouterLink>
       </p>
@@ -136,6 +140,10 @@ async function copyResult(){
 .meter-panel h3{align-self:flex-start}
 
 .actions{display:flex;gap:12px;justify-content:center;margin-top:42px;flex-wrap:wrap}
+.whatif-cta{display:block;margin:18px auto 0;padding:.85em 1.6em;border-radius:14px;font-weight:600;font-size:.95rem;
+  color:var(--gold-3);background:linear-gradient(160deg,var(--gold-soft),#fffdf8);border:1px solid var(--gold-2);
+  transition:all .25s var(--ease)}
+.whatif-cta:hover{transform:translateY(-2px);box-shadow:var(--shadow-gold)}
 .disc{max-width:64ch;margin:28px auto 0;text-align:center;font-size:.86rem;line-height:1.7}
 .ulink{text-decoration:underline;text-underline-offset:3px;color:var(--gold)}
 

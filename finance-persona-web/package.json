@@ -5,10 +5,10 @@
   "description": "理财人格 × 投资人格 — 基于真实 NFCS 数据训练的 LightGBM 模型,在浏览器端完成 MBTI 式金融人格测试。",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "dev:local": "vite --host 127.0.0.1 --port 5173",
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "dev:local": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "vite build",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort"
   },
   "dependencies": {
     "vue": "^3.5.13",
